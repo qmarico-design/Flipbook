@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flipbook</title>
+<style>
+
+* { 
+  box-sizing: border-box; }
+
+  body{
+    padding-top: 30vh;
+    display: flex; 
+    flex-direction: column; 
+    justify-content: center; 
+    align-items: center; 
+    gap: 28px; 
+    background: #222;
+    font-family: Georgia, serif; 
+    color: #eee; }
+
+  .book { 
+    position: relative; 
+    width: 300px; 
+    height: 400px; 
+    perspective: 1500px; 
+    transition: transform 1s; }
+  
+  .page { 
+    position: absolute; 
+    inset: 0; 
+    transform-origin: left; 
+    transform-style: preserve-3d; 
+    transition: transform 1s; 
+    cursor: pointer; }
+  
+  .page.flipped { 
+    transform: rotateY(-180deg); }
+
+  .face { 
+    position: absolute; 
+    inset: 0; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    font-size: 28px; 
+    color: #222; 
+    border: 1px solid #ccc; 
+    backface-visibility: hidden; }
+  
+  .back { 
+    transform: rotateY(180deg); }
+
+  .controls { 
+    display: flex; gap: 12px; }
+
+  button { 
+    font: inherit; 
+    padding: 8px 18px; 
+    border: 1px solid #555; 
+    border-radius: 6px; 
+    background: #333; 
+    color: #eee; 
+    cursor: pointer; }
+  
+  button:disabled { 
+    opacity: .4; 
+    cursor: default; }
+
+</style>
+</head>
+<body>
+
+<div class="book" id="book">
+  <div class="page">
+    <div class="face front" style="background:#f5d6a0"><h2>Flipbook</h2></div>
+    <div class="face back" style="background:#fff"><p>Hello</p></div>
+  </div>   
+  <div class="page">
+    <div class="face front" style="background:#fff"><p>Hi</p></div>
+    <div class="face back" style="background:#fff"><p>Hola</p></div>
+  </div>
+  <div class="page">
+    <div class="face front" style="background:#e8e8e8"><p>The End</p></div>
+    <div class="face back" style="background:#f5d6a0"><p>Flipbook</p></div>
+  </div>
+</div>
+
+<div class="controls">
+  <button id="prev">← Prev</button>
+  <button id="next">Next →</button>
+</div>
+
+<script>
+
+const pages = [...document.querySelectorAll(".page")];
+const prev = document.getElementById("prev");
+const next = document.getElementById("next");
+
+let current = 0;
+
+function center() {
+
+  const shift = current === 0 ? 0 : current === pages.length ? 300 : 150;
+  document.getElementById("book").style.transform = `translateX(${shift}px)`;
+
+}
+
+function stack() {
+
+  pages.forEach((p, i) => {
+  
+    p.style.zIndex = i < current ? i + 1 : pages.length - i;
+  });
+
+  prev.disabled = current === 0;
+  next.disabled = current === pages.length;
+
+}
+
+function go(dir) {
+  if (dir > 0 && current < pages.length) {
+
+    const p = pages[current++];
+    p.style.zIndex = 100; 
+    p.classList.add("flipped");
+    setTimeout(stack, 1000);
+  } else if (dir < 0 && current > 0) {
+    const p = pages[--current];
+    p.style.zIndex = 100;
+    p.classList.remove("flipped");
+    setTimeout(stack, 1000);
+  }
+  prev.disabled = current === 0;
+  next.disabled = current === pages.length;
+  center();
+
+}
+
+pages.forEach((p, i) => {
+
+  p.addEventListener("click", () => {
+    if (i === current) go(1);        
+    else if (i === current - 1) go(-1); 
+  });
+});
+
+prev.onclick = () => go(-1);
+next.onclick = () => go(1);
+stack();
+
+</script>
+
+</body>
+</html>
